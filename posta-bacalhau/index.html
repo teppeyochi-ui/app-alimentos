@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Posta de Bacalhau</title>
+  <meta name="description" content="Dimensões e peso de matéria-prima: fotografe a posta no tapete milimetrado, informe o peso e receba o relatório estatístico.">
+  <meta name="theme-color" content="#0c3d4a" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a2c36" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Posta">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-dentro">
+      <h1>Posta de Bacalhau</h1>
+      <p id="sub"></p>
+    </div>
+  </header>
+
+  <nav class="abas" aria-label="Seções do app">
+    <button type="button" data-aba="medir" class="on" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.2-2h6.6l1.2 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg>
+      <span>Medir</span>
+    </button>
+    <button type="button" data-aba="relatorio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-6M12 20V6M17 20v-9"/></svg>
+      <span>Relatório</span>
+    </button>
+    <button type="button" data-aba="amostragens">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="5" rx="1.5"/><rect x="4" y="12" width="16" height="8" rx="1.5"/><path d="M9 16h6"/></svg>
+      <span>Amostragens</span>
+    </button>
+    <button type="button" data-aba="ajustes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+
+  <main id="app"></main>
+
+  <!-- Tela de medição: a foto com as linhas por cima e os campos embaixo. -->
+  <section id="medir" class="medir" role="dialog" aria-modal="true" aria-labelledby="medir-titulo" hidden>
+    <header class="medir-topo">
+      <button type="button" class="medir-fechar" data-acao="fechar-medir" aria-label="Fechar sem salvar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <h2 id="medir-titulo">Amostra</h2>
+      <button type="button" class="medir-excluir" data-acao="excluir-amostra" hidden>Excluir</button>
+    </header>
+    <div class="medir-foto">
+      <canvas id="tela" aria-label="Foto da posta com a régua e as linhas de comprimento e largura. Arraste as pontas para ajustar."></canvas>
+      <p id="lendo" class="lendo" hidden>Lendo a foto…</p>
+    </div>
+    <p id="medir-dica" class="medir-dica" role="status"></p>
+    <form id="medir-form" class="medir-painel" novalidate>
+      <div class="leituras">
+        <div><i class="chave comp" aria-hidden="true"></i><span>Comprimento</span><b id="v-comp">—</b></div>
+        <div><i class="chave larg" aria-hidden="true"></i><span>Largura</span><b id="v-larg">—</b></div>
+      </div>
+      <div class="campos">
+        <label><span><i class="chave escala" aria-hidden="true"></i>Régua (mm)</span><input id="c-mm" inputmode="decimal" autocomplete="off"></label>
+        <label><span>Espessura (mm)</span><input id="c-esp" inputmode="decimal" autocomplete="off" placeholder="opcional" enterkeyhint="next"></label>
+        <label><span>Peso (g)</span><input id="c-peso" inputmode="decimal" autocomplete="off" enterkeyhint="done"></label>
+      </div>
+      <label class="campo-obs"><span>Observação</span><input id="c-obs" autocomplete="off" placeholder="opcional" maxlength="120"></label>
+      <div class="medir-botoes">
+        <button type="button" class="b l so-icone" data-acao="reler" aria-label="Ler a foto de novo" title="Ler a foto de novo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
+        </button>
+        <button type="button" class="b l" id="b-salvar" data-acao="salvar-medicao">Salvar</button>
+        <button type="submit" class="b" id="b-proxima">Salvar e fotografar outra</button>
+      </div>
+    </form>
+  </section>
+
+  <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
+  <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+  <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+  <input id="galeria" type="file" accept="image/*" multiple hidden>
+  <input id="arq-backup" type="file" accept="application/json,.json" hidden>
+
+  <noscript><p style="padding:16px">Este aplicativo precisa de JavaScript ativado.</p></noscript>
+  <script src="core.js"></script>
+  <script src="visao.js"></script>
+  <script src="planilha.js"></script>
+  <script src="banco.js"></script>
+  <script src="graficos.js"></script>
+  <script src="medidor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

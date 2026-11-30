@@ -4,6 +4,7 @@
 #   https://teppeyochi-ui.github.io/app-alimentos/ditado-voz/   → Dita (ditado por voz)
 #   https://teppeyochi-ui.github.io/app-alimentos/treino-21k/   → 21K Rio 2027 (plano de treino)
 #   https://teppeyochi-ui.github.io/app-alimentos/controle-validade/ → Validade em Dia (controle de validade)
+#   https://teppeyochi-ui.github.io/app-alimentos/posta-bacalhau/ → Posta de Bacalhau (dimensões e peso pela foto)
 # Configuração única: Settings → Pages → Build and deployment → Source: "GitHub Actions".
 #
 # Diário da Linha Skin: ligado ao projeto Supabase indicado no passo "Diário — build".
@@ -25,6 +26,7 @@ on:
       - 'ditado-voz/**'
       - 'treino-21k/**'
       - 'controle-validade/**'
+      - 'posta-bacalhau/**'
       - '.github/workflows/pages-classificador.yml'
   workflow_dispatch:
 
@@ -74,6 +76,11 @@ jobs:
         working-directory: controle-validade
         run: node teste-nuvem.js
 
+      # Estatística, planilha e leitura da foto (grade do tapete e contorno da posta) em fotos de tamanho conhecido.
+      - name: Posta de Bacalhau — testes do núcleo
+        working-directory: posta-bacalhau
+        run: node teste-nucleo.js
+
       - name: Diário — dependências
         working-directory: diario-skin
         run: npm ci
@@ -113,6 +120,11 @@ jobs:
           cd controle-validade
           cp index.html styles.css app.js core.js nuvem.js nuvem-config.js sw.js manifest.webmanifest ../_site/controle-validade/
           cp -r icones ../_site/controle-validade/
+          cd ..
+          mkdir -p _site/posta-bacalhau
+          cd posta-bacalhau
+          cp index.html styles.css app.js core.js visao.js planilha.js banco.js graficos.js medidor.js sw.js manifest.webmanifest ../_site/posta-bacalhau/
+          cp -r icones ../_site/posta-bacalhau/
           cd ..
           touch _site/.nojekyll
 
